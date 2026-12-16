@@ -1,7 +1,7 @@
 
 const config = window.SHOP_CONFIG;
 
-const supabase = window.supabase.createClient(
+const shopDB = window.supabase.createClient(
   config.SUPABASE_URL,
   config.SUPABASE_ANON_KEY
 );
