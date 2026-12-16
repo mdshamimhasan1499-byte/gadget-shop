@@ -28,7 +28,7 @@ function escapeHTML(value = "") {
 }
 
 function orderLink(product) {
-  const message = `Hello, I want to order:\nProduct: ${product.name}\nPrice: ৳${product.price}\n${location.origin}/product.html?id=${product.id}`;
+  const message = `Hello, I want to order:\nProduct: ${product.name}\nPrice: ৳${product.price}${product.original_price > product.price ? ` (Original price: ৳${product.original_price})` : ""}\n${location.origin}/product.html?id=${product.id}`;
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
@@ -56,6 +56,9 @@ function productCard(product) {
   const description = escapeHTML(product.description || "");
   const image = escapeHTML(product.image_url || "");
   const price = Number(product.price || 0);
+  const originalPrice = Number(product.original_price || 0);
+  const hasDiscount = originalPrice > price;
+  const discount = hasDiscount ? Math.round((1 - price / originalPrice) * 100) : 0;
 
   return `
     <article class="product-card">
@@ -70,7 +73,7 @@ function productCard(product) {
         <p>${description}</p>
 
         <div class="product-bottom">
-          <strong>৳${price.toLocaleString("en-BD")}</strong>
+          <div class="price-stack"><strong>৳${price.toLocaleString("en-BD")}</strong>${hasDiscount ? `<del>৳${originalPrice.toLocaleString("en-BD")}</del><span class="discount-badge">${discount}% OFF</span>` : ""}</div>
           <div class="product-actions">
             <button class="share-btn" type="button"
               data-share="${escapeHTML(product.id)}">Share</button>
