@@ -1,70 +1,82 @@
 
-const cfg = window.SHOP_CONFIG || {};
-const ready =
-  cfg.SUPABASE_URL?.startsWith("https://") &&
-  cfg.SUPABASE_ANON_KEY &&
-  !cfg.SUPABASE_ANON_KEY.includes("PASTE_");
+const config = window.SHOP_CONFIG;
 
-const db = ready
-  ? supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
-  : null;
+const supabase = window.supabase.createClient(
+  config.SUPABASE_URL,
+  config.SUPABASE_ANON_KEY
+);
 
-document.getElementById("year").textContent = new Date().getFullYear();
-
-const money = n => "৳" + Number(n || 0).toLocaleString("en-BD");
+const grid = document.getElementById("productsGrid");
+const searchInput = document.getElementById("productSearch");
+const noResults = document.getElementById("noResults");
+const count = document.getElementById("count");
 
 let allProducts = [];
 let activeFilter = "all";
 
-function escapeHtml(s = "") {
-  return String(s).replace(/[&<>"']/g, c => ({
+const whatsappNumber = String(config.WHATSAPP_NUMBER || "8801608211884")
+  .replace(/\D/g, "");
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[c]));
+  })[char]);
 }
 
-function escapeAttr(s = "") {
-  return escapeHtml(s);
+function orderLink(product) {
+  const message = `Hello, I want to order:\nProduct: ${product.name}\nPrice: ৳${product.price}\n${location.origin}/product.html?id=${product.id}`;
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-function wa(p) {
-  const msg =
-    `Assalamu Alaikum, I want to order this product.\n` +
-    `Product: ${p.name}\n` +
-    `Price: ${money(p.price)}\n` +
-    `Product link: ${location.origin}/product.html?id=${encodeURIComponent(p.id)}`;
+function shareProduct(product) {
+  const url = `${location.origin}/product.html?id=${product.id}`;
+  const text = `${product.name} - ৳${product.price}\n${url}`;
 
-  return `https://wa.me/${(cfg.WHATSAPP_NUMBER || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+  if (navigator.share) {
+    navigator.share({
+      title: product.name,
+      text,
+      url
+    }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Product link copied!"))
+      .catch(() => alert(text));
+  } else {
+    alert(text);
+  }
 }
 
-function card(p) {
-  const productUrl = `/product.html?id=${encodeURIComponent(p.id)}`;
+function productCard(product) {
+  const name = escapeHTML(product.name);
+  const description = escapeHTML(product.description || "");
+  const image = escapeHTML(product.image_url || "");
+  const price = Number(product.price || 0);
 
   return `
-    <article class="card">
-      <a class="photo-link" href="${productUrl}">
-        <img
-          src="${escapeAttr(p.image_url || "/assets/og-default.svg")}"
-          alt="${escapeAttr(p.name)}"
-          loading="lazy"
-        >
+    <article class="product-card">
+      <a class="product-image" href="product.html?id=${encodeURIComponent(product.id)}">
+        ${product.featured ? '<span class="featured-badge">Featured</span>' : ""}
+        <img src="${image}" alt="${name}" loading="lazy"
+          onerror="this.style.display='none'">
       </a>
-      <div class="card-body">
-        ${p.featured ? '<p class="eyebrow">★ FEATURED</p>' : ""}
-        <h3>${escapeHtml(p.name)}</h3>
-        <p class="price">${money(p.price)}</p>
-        <p class="desc">${escapeHtml(p.description || "")}</p>
-        <div class="card-actions">
-          <a class="button" href="${wa(p)}" target="_blank" rel="noopener">
-            Order on WhatsApp
-          </a>
-          <button class="share secondary" type="button"
-            data-url="${location.origin}${productUrl}">
-            Share
-          </button>
+
+      <div class="product-info">
+        <h3>${name}</h3>
+        <p>${description}</p>
+
+        <div class="product-bottom">
+          <strong>৳${price.toLocaleString("en-BD")}</strong>
+          <div class="product-actions">
+            <button class="share-btn" type="button"
+              data-share="${escapeHTML(product.id)}">Share</button>
+            <a class="order-btn" href="${orderLink(product)}"
+              target="_blank" rel="noopener">Order</a>
+          </div>
         </div>
       </div>
     </article>
@@ -72,75 +84,46 @@ function card(p) {
 }
 
 function renderProducts() {
-  const grid = document.getElementById("productsGrid");
-  const search = document.getElementById("productSearch").value
-    .trim()
-    .toLowerCase();
+  const search = (searchInput?.value || "").toLowerCase().trim();
 
-  let filtered = allProducts.filter(p => {
+  const filtered = allProducts.filter(product => {
     const matchesSearch =
-      String(p.name || "").toLowerCase().includes(search) ||
-      String(p.description || "").toLowerCase().includes(search);
+      `${product.name} ${product.description || ""}`
+        .toLowerCase().includes(search);
 
     const matchesFilter =
-      activeFilter === "all" || Boolean(p.featured);
+      activeFilter === "all" || product.featured === true;
 
     return matchesSearch && matchesFilter;
   });
 
-  document.getElementById("count").textContent =
-    `${filtered.length} products`;
+  grid.innerHTML = filtered.map(productCard).join("");
 
-  document.getElementById("noResults").classList.toggle(
-    "hidden",
-    filtered.length !== 0
-  );
+  if (count) count.textContent = filtered.length;
+  if (noResults) noResults.hidden = filtered.length > 0;
 
-  grid.innerHTML = filtered.length
-    ? filtered.map(card).join("")
-    : "";
-
-  grid.querySelectorAll(".share").forEach(button => {
-    button.addEventListener("click", async () => {
-      const url = button.dataset.url;
-
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "Gadget Shop product",
-            url
-          });
-        } else {
-          await navigator.clipboard.writeText(url);
-          button.textContent = "Copied!";
-        }
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          alert("Could not share the product link.");
-        }
-      }
+  grid.querySelectorAll("[data-share]").forEach(button => {
+    button.addEventListener("click", () => {
+      const product = allProducts.find(
+        item => String(item.id) === button.dataset.share
+      );
+      if (product) shareProduct(product);
     });
   });
 }
 
-async function load() {
-  const grid = document.getElementById("productsGrid");
+async function loadProducts() {
+  grid.innerHTML = '<p class="loading">Loading products...</p>';
 
-  if (!db) {
-    grid.innerHTML =
-      '<div class="empty">Website setup is not finished. Check config.js.</div>';
-    return;
-  }
-
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from("products")
     .select("*")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false });
 
   if (error) {
-    grid.innerHTML =
-      '<div class="empty">Could not load products. Check Supabase setup.</div>';
+    console.error("Product loading error:", error);
+    grid.innerHTML = '<p>Could not load products. Please refresh.</p>';
     return;
   }
 
@@ -148,13 +131,13 @@ async function load() {
   renderProducts();
 }
 
-document.getElementById("productSearch").addEventListener("input", renderProducts);
+searchInput?.addEventListener("input", renderProducts);
 
-document.querySelectorAll(".filter-btn").forEach(button => {
+document.querySelectorAll("[data-filter]").forEach(button => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
 
-    document.querySelectorAll(".filter-btn").forEach(item => {
+    document.querySelectorAll("[data-filter]").forEach(item => {
       item.classList.toggle("active", item === button);
     });
 
@@ -162,4 +145,7 @@ document.querySelectorAll(".filter-btn").forEach(button => {
   });
 });
 
-load();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
+
+loadProducts();
