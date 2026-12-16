@@ -4,3 +4,11 @@
 [[edge_functions]]
   function = "product-meta"
   path = "/*"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/og-image.jpg"
+  to = "/.netlify/functions/og-image"
+  status = 200
