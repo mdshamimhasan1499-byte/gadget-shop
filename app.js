@@ -115,7 +115,7 @@ function renderProducts() {
 async function loadProducts() {
   grid.innerHTML = '<p class="loading">Loading products...</p>';
 
-  const { data, error } = await supabase
+  const { data, error } = await shopDB
     .from("products")
     .select("*")
     .order("featured", { ascending: false })
