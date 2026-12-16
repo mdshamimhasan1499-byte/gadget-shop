@@ -628,3 +628,24 @@ footer small { display: block; font-size: 11px; }
   #productsGrid .product-actions button,
   #productsGrid .product-actions a { flex: 1; padding: 8px 5px; font-size: 10px; }
 }
+
+
+/* DISCOUNT PRICING */
+#productsGrid .price-stack { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+#productsGrid .price-stack > strong { color:#078e70; font-size:19px; }
+#productsGrid .price-stack del, .detail-old-price { color:#8a96a5; font-size:13px; font-weight:500; }
+.discount-badge {
+  display:inline-block;
+  padding:4px 7px;
+  border-radius:6px;
+  background:#fff0ed;
+  color:#d44732;
+  font-size:10px;
+  font-weight:900;
+}
+.detail-old-price { margin-left:9px; }
+@media (max-width:600px) {
+  #productsGrid .price-stack > strong { font-size:16px; }
+  #productsGrid .price-stack del { font-size:11px; }
+  #productsGrid .discount-badge { font-size:9px; padding:3px 5px; }
+}
