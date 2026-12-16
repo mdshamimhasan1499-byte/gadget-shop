@@ -39,8 +39,7 @@ export default async (request, context) => {
 
     const productsResponse = await fetch(productsUrl, {
       headers: {
-        apikey: anonKey,
-        Authorization: "Bearer " + anonKey
+        apikey: anonKey
       }
     });
     if (!productsResponse.ok) return response;
@@ -56,9 +55,6 @@ export default async (request, context) => {
     const image = items.find(p => p.image_url)?.image_url || new URL("/assets/og-default.svg", url.origin).href;
     const html = await response.text();
 
-    const replacements = {
-      'property="og:title"': 'property="og:title"',
-    };
     let updated = html
       .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="Gadget Shop | Latest Gadgets">`)
       .replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${escapeHtml(summary)}">`)
