@@ -649,3 +649,36 @@ footer small { display: block; font-size: 11px; }
   #productsGrid .price-stack del { font-size:11px; }
   #productsGrid .discount-badge { font-size:9px; padding:3px 5px; }
 }
+
+
+/* MORE PRODUCTS COMING SOON */
+.coming-soon {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin:28px auto 0;
+  padding:20px;
+  max-width:620px;
+  border:1px dashed #9db8b4;
+  border-radius:15px;
+  background:linear-gradient(120deg,#eefbf8,#f5f8fc);
+  text-align:left;
+}
+.coming-soon-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:#d8f7ef;
+  color:#078e70;
+  font-size:23px;
+}
+.coming-soon strong { display:block; color:#071426; font-size:15px; }
+.coming-soon p { margin:5px 0 0; color:#78879a; font-size:12px; }
+@media(max-width:600px) {
+  .coming-soon { margin-top:20px; padding:15px; }
+  .coming-soon strong { font-size:13px; }
+}
