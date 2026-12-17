@@ -682,3 +682,70 @@ footer small { display: block; font-size: 11px; }
   .coming-soon { margin-top:20px; padding:15px; }
   .coming-soon strong { font-size:13px; }
 }
+
+
+/* HOMEPAGE UPDATE: compact hero, products appear sooner */
+main { padding-top: 16px; }
+.hero-compact {
+  min-height: 168px;
+  padding: 28px 5%;
+  border-radius: 22px;
+  margin-bottom: 25px;
+}
+.hero-compact .hero-content { max-width: 760px; }
+.hero-compact h1 {
+  max-width: 700px;
+  margin: 9px 0 13px;
+  font-size: clamp(27px, 4vw, 43px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.hero-highlights span {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid #ffffff2b;
+  border-radius: 30px;
+  background: #ffffff12;
+  color: #e0f8f3;
+  font-size: 11px;
+  font-weight: 750;
+  backdrop-filter: blur(8px);
+}
+.hero-compact .hero-art {
+  width: 230px;
+  height: 230px;
+  right: 7%;
+}
+.hero-compact .orbit-one { width: 205px; height: 205px; }
+.hero-compact .orbit-two { width: 155px; height: 155px; }
+.hero-compact .art-core { width: 92px; height: 92px; border-radius: 25px; }
+.hero-compact .art-core span { font-size: 62px; }
+.hero-compact .tag-top { top: 10px; right: 0; }
+.hero-compact .tag-bottom { bottom: 12px; left: 0; }
+.shop-section { scroll-margin-top: 85px; }
+.section-head { margin-bottom: 17px; }
+.shop-tools { margin-bottom: 18px; }
+@media (max-width: 760px) {
+  .hero-compact { min-height: 155px; padding: 23px 20px; }
+  .hero-compact .hero-art { right: -70px; opacity: .22; }
+  .hero-compact .hero-content { max-width: 100%; }
+}
+@media (max-width: 600px) {
+  main { padding: 12px 12px 45px; }
+  .hero-compact { min-height: 145px; padding: 21px 17px; margin-bottom: 21px; border-radius: 17px; }
+  .hero-compact h1 { max-width: 285px; margin: 8px 0 11px; font-size: 27px; letter-spacing: -.8px; }
+  .hero-compact .eyebrow { font-size: 9px; letter-spacing: 1.7px; }
+  .hero-highlights { max-width: 290px; gap: 6px; }
+  .hero-highlights span { padding: 6px 8px; font-size: 9px; }
+  .hero-compact .hero-art { right: -100px; opacity: .16; }
+  .section-head { margin-bottom: 13px; }
+  .section-head h2 { margin: 5px 0; font-size: 24px; }
+  .section-subtitle { font-size: 11px; }
+  .shop-tools { gap: 10px; margin-bottom: 13px; }
+}
